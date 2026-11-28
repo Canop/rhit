@@ -7,6 +7,7 @@ mod methods;
 mod printer;
 mod section;
 mod skin;
+mod user_agents;
 
 pub use {
     printer::*,
@@ -73,6 +74,12 @@ pub fn print_analysis(
                     "print_paths",
                     paths::print_paths(lines, printer, trend_computer),
                 );
+            },
+            Field::UserAgents => {
+                time!(
+                    "print_user_agents",
+                    user_agents::print_user_agents(lines, printer, trend_computer),
+                )
             }
         }
     }

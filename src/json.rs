@@ -32,7 +32,8 @@ impl LineConsumer for JsonPrinter {
     "path": "{}",
     "status": "{}",
     "bytes_sent": {},
-    "referer": "{}"
+    "referer": "{}",
+    "user_agent": "{}"
   }}"#,
             line.date(),
             line.time(),
@@ -42,6 +43,7 @@ impl LineConsumer for JsonPrinter {
             line.status,
             line.bytes_sent,
             line.referer,
+            line.user_agent
         );
         self.written += 1;
     }
@@ -64,4 +66,3 @@ pub fn print_json_lines(
     time!("reading files", file_reader.read_all_files())?;
     Ok(())
 }
-

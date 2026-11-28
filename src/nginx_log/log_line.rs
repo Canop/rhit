@@ -32,6 +32,7 @@ pub struct LogLine {
     pub status: u16,
     pub bytes_sent: u64,
     pub referer: Box<str>,
+    pub user_agent: Box<str>,
 }
 
 impl DateIndexed for LogLine {
@@ -94,6 +95,8 @@ impl FromStr for LogLine {
         let status = ranger.between(' ', ' ')?.parse()?;
         let bytes_sent = ranger.between(' ', ' ')?.parse()?;
         let referer = ranger.between('"', '"')?.into();
+        ranger.until(' ')?; // eat space
+        let user_agent = ranger.between('"', '"')?.into();
         Ok(LogLine {
             remote_addr,
             date_time,
@@ -103,6 +106,7 @@ impl FromStr for LogLine {
             status,
             bytes_sent,
             referer,
+            user_agent,
         })
     }
 }
@@ -143,4 +147,3 @@ mod log_line_parsing_tests {
         assert_eq!(ll.status, 200);
     }
 }
-

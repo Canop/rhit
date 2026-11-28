@@ -13,6 +13,7 @@ pub enum Field {
     Ip,
     Referers,
     Paths,
+    UserAgents,
 }
 
 pub static DEFAULT_FIELDS: &[Field] = &[
@@ -30,6 +31,7 @@ pub static ALL_FIELDS: &[Field] = &[
     Field::Ip,
     Field::Referers,
     Field::Paths,
+    Field::UserAgents,
 ];
 
 #[derive(Debug, Clone, PartialEq)]
@@ -116,6 +118,7 @@ impl FromStr for Fields {
                         'r' => Field::Referers,
                         'p' => Field::Paths,
                         'm' => Field::Methods,
+                        'u' => Field::UserAgents,
                         _ => {
                             return Err(ParseFieldError::UnrecognizedFieldStart(c));
                         }
