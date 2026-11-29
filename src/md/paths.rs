@@ -5,6 +5,7 @@ use {
 
 pub fn print_paths(
     log_lines: &[LogLine],
+    interner: &StrInterner,
     printer: &Printer,
     trend_computer: Option<&TrendComputer>,
 ) {
@@ -23,15 +24,12 @@ pub fn print_paths(
         view: View::Limited(limit),
         changes: true,
     };
+    let all_paths = printer.all_paths;
     printer.print_groups(
         &section,
         log_lines,
-        if printer.all_paths {
-            |_: &&LogLine| true
-        } else {
-            |line: &&LogLine| !line.is_resource()
-        },
-        |line| line.path.unwrap_or_default(),
+        |line| all_paths || !line.path.map_or(false, |p| is_resource_path(interner.resolve(p))),
+        |line| interner.interned(line.path, ""),
         trend_computer,
     );
 }

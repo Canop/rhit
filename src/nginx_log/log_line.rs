@@ -4,21 +4,22 @@ use {
 
 /// A line in the access log, describing a hit, as stored for analysis.
 ///
-/// String fields are `None` when not in the load plan.
+/// String fields are symbols to resolve with the interner of the same
+/// name in the base's `LineInterners`, `None` when not in the load plan.
 /// `referer` and `user_agent` are also `None` when absent from the log.
 // perf note: parsing the remote adress as IP is costly
 // (app is about 3% faster if I replace this field with a string)
 #[derive(Debug)]
 pub struct LogLine {
-    pub remote_addr: Option<&'static str>,
+    pub remote_addr: Option<Sym>,
     pub date_time: DateTime,
     pub date_idx: usize,
     pub method: Method,
-    pub path: Option<&'static str>,
+    pub path: Option<Sym>,
     pub status: u16,
     pub bytes_sent: u64,
-    pub referer: Option<&'static str>,
-    pub user_agent: Option<&'static str>,
+    pub referer: Option<Sym>,
+    pub user_agent: Option<Sym>,
 }
 
 impl DateIndexed for LogLine {
@@ -57,9 +58,6 @@ pub fn is_resource_path(s: &str) -> bool {
 }
 
 impl LogLine {
-    pub fn is_resource(&self) -> bool {
-        self.path.map_or(false, is_resource_path)
-    }
     pub fn date(&self) -> Date {
         self.date_time.date
     }

@@ -60,25 +60,45 @@ pub fn print_analysis(
             Field::Ip => {
                 time!(
                     "print_remote_addresses",
-                    addr::print_remote_addresses(lines, printer, trend_computer),
+                    addr::print_remote_addresses(
+                        lines,
+                        &base.interners.remote_addr,
+                        printer,
+                        trend_computer,
+                    ),
                 );
             }
             Field::Referers => {
                 time!(
                     "print_referers",
-                    referers::print_referers(lines, printer, trend_computer),
+                    referers::print_referers(
+                        lines,
+                        &base.interners.referer,
+                        printer,
+                        trend_computer,
+                    ),
                 );
             }
             Field::Paths => {
                 time!(
                     "print_paths",
-                    paths::print_paths(lines, printer, trend_computer),
+                    paths::print_paths(
+                        lines,
+                        &base.interners.path,
+                        printer,
+                        trend_computer,
+                    ),
                 );
             },
             Field::UserAgents => {
                 time!(
                     "print_user_agents",
-                    user_agents::print_user_agents(lines, printer, trend_computer),
+                    user_agents::print_user_agents(
+                        lines,
+                        &base.interners.user_agent,
+                        printer,
+                        trend_computer,
+                    ),
                 )
             }
         }

@@ -5,6 +5,7 @@ use {
 
 pub fn print_referers(
     log_lines: &[LogLine],
+    interner: &StrInterner,
     printer: &Printer,
     trend_computer: Option<&TrendComputer>,
 ) {
@@ -23,7 +24,7 @@ pub fn print_referers(
         &section,
         log_lines,
         |line| line.referer.is_some(),
-        |line| line.referer.unwrap_or_default(),
+        |line| interner.interned(line.referer, ""),
         trend_computer,
     );
 }

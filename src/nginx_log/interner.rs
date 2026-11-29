@@ -1,31 +1,84 @@
 use {
-    rustc_hash::FxHashSet,
+    rustc_hash::FxHashMap,
+    std::{
+        fmt,
+        hash::{Hash, Hasher},
+        num::NonZeroU32,
+    },
 };
+
+/// The identifier of a string interned by a `StrInterner`.
+///
+/// It doesn't know its interner: see `StrInterner::resolve`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct Sym(NonZeroU32);
 
 /// Deduplicates strings. Interned strings are never freed.
 #[derive(Debug, Default)]
 pub struct StrInterner {
-    set: FxHashSet<&'static str>,
+    syms: FxHashMap<&'static str, Sym>,
+    values: Vec<&'static str>,
+}
+
+/// A string with its symbol, hashed and compared by symbol
+#[derive(Debug, Clone, Copy)]
+pub struct InternedStr {
+    sym: Option<Sym>,
+    s: &'static str,
 }
 
 impl StrInterner {
-    pub fn intern(&mut self, s: &str) -> &'static str {
-        if let Some(&interned) = self.set.get(s) {
-            return interned;
+    pub fn intern(&mut self, s: &str) -> Sym {
+        if let Some(&sym) = self.syms.get(s) {
+            return sym;
         }
-        let interned: &'static str = Box::leak(s.into());
-        self.set.insert(interned);
-        interned
+        let s: &'static str = Box::leak(s.into());
+        self.values.push(s);
+        let sym = Sym(NonZeroU32::new(self.values.len() as u32).unwrap());
+        self.syms.insert(s, sym);
+        sym
+    }
+    /// Return the string of a `Sym` produced by this interner.
+    ///
+    /// With a `Sym` from another interner, this returns a wrong string
+    /// or panics.
+    pub fn resolve(&self, sym: Sym) -> &'static str {
+        self.values[sym.0.get() as usize - 1]
+    }
+    /// `absent` is the string used when there's no symbol
+    pub fn interned(&self, sym: Option<Sym>, absent: &'static str) -> InternedStr {
+        InternedStr {
+            sym,
+            s: sym.map_or(absent, |sym| self.resolve(sym)),
+        }
     }
     pub fn len(&self) -> usize {
-        self.set.len()
+        self.values.len()
     }
     pub fn is_empty(&self) -> bool {
-        self.set.is_empty()
+        self.values.is_empty()
     }
 }
 
-/// The interners of the string fields of stored log lines
+impl PartialEq for InternedStr {
+    fn eq(&self, other: &Self) -> bool {
+        self.sym == other.sym
+    }
+}
+impl Eq for InternedStr {}
+impl Hash for InternedStr {
+    fn hash<H: Hasher>(&self, state: &mut H) {
+        self.sym.hash(state);
+    }
+}
+impl fmt::Display for InternedStr {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        self.s.fmt(f)
+    }
+}
+
+/// The interners of the string fields of a `LogBase`'s lines, one per
+/// field: a `LogLine::path` must be resolved with `path`, and so on.
 #[derive(Debug, Default)]
 pub struct LineInterners {
     pub remote_addr: StrInterner,
@@ -44,8 +97,12 @@ mod interner_tests {
         let a = interner.intern("/index.html");
         let b = interner.intern(&String::from("/index.html"));
         let c = interner.intern("/blog");
-        assert!(std::ptr::eq(a, b));
-        assert_eq!(c, "/blog");
+        assert_eq!(a, b);
+        assert_ne!(a, c);
+        assert_eq!(interner.resolve(a), "/index.html");
+        assert_eq!(interner.resolve(c), "/blog");
         assert_eq!(interner.len(), 2);
+        assert_eq!(interner.interned(Some(c), "-").to_string(), "/blog");
+        assert_eq!(interner.interned(None, "-").to_string(), "-");
     }
 }

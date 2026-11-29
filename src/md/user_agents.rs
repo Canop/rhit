@@ -1,8 +1,9 @@
-use crate::{LogLine, TrendComputer};
+use crate::{LogLine, StrInterner, TrendComputer};
 use crate::md::{Printer, Section, View};
 
 pub fn print_user_agents(
     log_lines: &[LogLine],
+    interner: &StrInterner,
     printer: &Printer,
     trend_computer: Option<&TrendComputer>,
 ) {
@@ -21,7 +22,7 @@ pub fn print_user_agents(
         &section,
         log_lines,
         |_: &&LogLine| true,
-        |line| line.user_agent.unwrap_or("-"),
+        |line| interner.interned(line.user_agent, "-"),
         trend_computer,
     );
 }

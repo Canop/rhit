@@ -77,7 +77,7 @@ impl<'s> FullLogLine<'s> {
             s: Option<&str>,
             kept: bool,
             interner: &mut StrInterner,
-        ) -> Option<&'static str> {
+        ) -> Option<Sym> {
             s.filter(|_| kept).map(|s| interner.intern(s))
         }
         LogLine {
@@ -132,11 +132,12 @@ mod log_line_parsing_tests {
             user_agent: true,
             ..Default::default()
         };
-        let ll = raw.to_log_line(plan, &mut LineInterners::default());
+        let mut interners = LineInterners::default();
+        let ll = raw.to_log_line(plan, &mut interners);
         assert_eq!(ll.remote_addr, None);
-        assert_eq!(ll.path, Some("/socket.io/"));
+        assert_eq!(interners.path.resolve(ll.path.unwrap()), "/socket.io/");
         assert_eq!(ll.referer, None);
-        assert_eq!(ll.user_agent, raw.user_agent);
+        assert_eq!(interners.user_agent.resolve(ll.user_agent.unwrap()), raw.user_agent.unwrap());
         assert_eq!(ll.status, 200);
     }
 

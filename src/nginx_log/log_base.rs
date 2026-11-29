@@ -55,6 +55,7 @@ pub struct LogBase {
     pub dates: Vec<Date>, // all the days covering the observed period
     pub filterer: Filterer,
     pub lines: Vec<LogLine>,
+    pub interners: LineInterners,
     pub filtered_histogram: DateHistogram,
     pub filtered_count: u64,
     pub unfiltered_histogram: DateHistogram,
@@ -73,7 +74,13 @@ impl LogBase {
         let mut file_reader = FileReader::new(paths, args, &mut base_content)?;
         time!("reading files", file_reader.read_all_files())?;
         let filterer = file_reader.filterer();
-        let BaseContent {lines, unfiltered_histogram, filtered_histogram, ..} = base_content;
+        let BaseContent {
+            lines,
+            interners,
+            unfiltered_histogram,
+            filtered_histogram,
+            ..
+        } = base_content;
         let mut unfiltered_count = 0;
         let mut dates = Vec::new();
         for bar in &unfiltered_histogram.bars {
@@ -88,6 +95,7 @@ impl LogBase {
             dates,
             filterer,
             lines,
+            interners,
             filtered_histogram,
             filtered_count,
             unfiltered_histogram,

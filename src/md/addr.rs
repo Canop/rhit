@@ -5,6 +5,7 @@ use {
 
 pub fn print_remote_addresses(
     log_lines: &[LogLine],
+    interner: &StrInterner,
     printer: &Printer,
     trend_computer: Option<&TrendComputer>,
 ) {
@@ -23,7 +24,7 @@ pub fn print_remote_addresses(
         &section,
         log_lines,
         |_| true,
-        |line| line.remote_addr.unwrap_or_default(),
+        |line| interner.interned(line.remote_addr, ""),
         trend_computer,
     );
 }
