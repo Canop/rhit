@@ -23,7 +23,7 @@ pub fn print_referers(
         &section,
         log_lines,
         |line| line.referer.is_some(),
-        |line| line.referer.as_deref().unwrap_or_default(),
+        |line| line.referer.unwrap_or_default(),
         trend_computer,
     );
 }

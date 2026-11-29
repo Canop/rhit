@@ -31,7 +31,7 @@ pub fn print_paths(
         } else {
             |line: &&LogLine| !line.is_resource()
         },
-        |line| line.path.as_deref().unwrap_or_default(),
+        |line| line.path.unwrap_or_default(),
         trend_computer,
     );
 }

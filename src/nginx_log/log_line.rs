@@ -10,15 +10,15 @@ use {
 // (app is about 3% faster if I replace this field with a string)
 #[derive(Debug)]
 pub struct LogLine {
-    pub remote_addr: Option<Box<str>>,
+    pub remote_addr: Option<&'static str>,
     pub date_time: DateTime,
     pub date_idx: usize,
     pub method: Method,
-    pub path: Option<Box<str>>,
+    pub path: Option<&'static str>,
     pub status: u16,
     pub bytes_sent: u64,
-    pub referer: Option<Box<str>>,
-    pub user_agent: Option<Box<str>>,
+    pub referer: Option<&'static str>,
+    pub user_agent: Option<&'static str>,
 }
 
 impl DateIndexed for LogLine {
@@ -58,7 +58,7 @@ pub fn is_resource_path(s: &str) -> bool {
 
 impl LogLine {
     pub fn is_resource(&self) -> bool {
-        self.path.as_deref().map_or(false, is_resource_path)
+        self.path.map_or(false, is_resource_path)
     }
     pub fn date(&self) -> Date {
         self.date_time.date

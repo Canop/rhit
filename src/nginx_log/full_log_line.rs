@@ -72,20 +72,24 @@ impl<'s> FullLogLine<'s> {
     pub fn time(&self) -> Time {
         self.date_time.time
     }
-    pub fn to_log_line(&self, plan: LoadPlan) -> LogLine {
-        fn keep(s: Option<&str>, kept: bool) -> Option<Box<str>> {
-            s.filter(|_| kept).map(Into::into)
+    pub fn to_log_line(&self, plan: LoadPlan, interners: &mut LineInterners) -> LogLine {
+        fn keep(
+            s: Option<&str>,
+            kept: bool,
+            interner: &mut StrInterner,
+        ) -> Option<&'static str> {
+            s.filter(|_| kept).map(|s| interner.intern(s))
         }
         LogLine {
-            remote_addr: keep(Some(self.remote_addr), plan.remote_addr),
+            remote_addr: keep(Some(self.remote_addr), plan.remote_addr, &mut interners.remote_addr),
             date_time: self.date_time,
             date_idx: 0,
             method: self.method,
-            path: keep(Some(self.path), plan.path),
+            path: keep(Some(self.path), plan.path, &mut interners.path),
             status: self.status,
             bytes_sent: self.bytes_sent,
-            referer: keep(self.referer, plan.referer),
-            user_agent: keep(self.user_agent, plan.user_agent),
+            referer: keep(self.referer, plan.referer, &mut interners.referer),
+            user_agent: keep(self.user_agent, plan.user_agent, &mut interners.user_agent),
         }
     }
 }
@@ -128,11 +132,11 @@ mod log_line_parsing_tests {
             user_agent: true,
             ..Default::default()
         };
-        let ll = raw.to_log_line(plan);
+        let ll = raw.to_log_line(plan, &mut LineInterners::default());
         assert_eq!(ll.remote_addr, None);
-        assert_eq!(ll.path.as_deref(), Some("/socket.io/"));
+        assert_eq!(ll.path, Some("/socket.io/"));
         assert_eq!(ll.referer, None);
-        assert_eq!(ll.user_agent.as_deref(), raw.user_agent);
+        assert_eq!(ll.user_agent, raw.user_agent);
         assert_eq!(ll.status, 200);
     }
 

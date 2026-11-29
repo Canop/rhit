@@ -21,7 +21,7 @@ pub fn print_user_agents(
         &section,
         log_lines,
         |_: &&LogLine| true,
-        |line| line.user_agent.as_deref().unwrap_or("-"),
+        |line| line.user_agent.unwrap_or("-"),
         trend_computer,
     );
 }

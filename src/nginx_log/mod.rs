@@ -1,6 +1,7 @@
 mod file_finder;
 mod file_reader;
 mod full_log_line;
+mod interner;
 mod line_consumer;
 mod load_plan;
 mod log_base;
@@ -11,6 +12,7 @@ pub use {
     file_finder::*,
     file_reader::*,
     full_log_line::*,
+    interner::*,
     line_consumer::*,
     load_plan::*,
     log_base::*,

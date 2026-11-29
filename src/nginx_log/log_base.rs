@@ -9,6 +9,7 @@ use {
 #[derive(Default)]
 struct BaseContent {
     load_plan: LoadPlan,
+    interners: LineInterners,
     lines: Vec<LogLine>,
     bar_idx: usize,
     unfiltered_histogram: DateHistogram,
@@ -43,7 +44,7 @@ impl LineConsumer for BaseContent {
         if !filtered_out {
             fbars[self.bar_idx].hits += 1;
             fbars[self.bar_idx].bytes_sent += log_line.bytes_sent;
-            let mut log_line = log_line.to_log_line(self.load_plan);
+            let mut log_line = log_line.to_log_line(self.load_plan, &mut self.interners);
             log_line.date_idx = self.bar_idx;
             self.lines.push(log_line);
         }

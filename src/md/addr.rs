@@ -23,7 +23,7 @@ pub fn print_remote_addresses(
         &section,
         log_lines,
         |_| true,
-        |line| line.remote_addr.as_deref().unwrap_or_default(),
+        |line| line.remote_addr.unwrap_or_default(),
         trend_computer,
     );
 }
