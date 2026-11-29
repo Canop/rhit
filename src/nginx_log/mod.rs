@@ -1,6 +1,8 @@
 mod file_finder;
 mod file_reader;
+mod full_log_line;
 mod line_consumer;
+mod load_plan;
 mod log_base;
 mod log_line;
 mod ranger;
@@ -8,7 +10,9 @@ mod ranger;
 pub use {
     file_finder::*,
     file_reader::*,
+    full_log_line::*,
     line_consumer::*,
+    load_plan::*,
     log_base::*,
     log_line::*,
     ranger::*,

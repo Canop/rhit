@@ -5,7 +5,6 @@ use {
         fs::File,
         io::{self, BufRead, BufReader, Read, Write},
         path::{Path, PathBuf},
-        str::FromStr,
     },
     termimad::{
         crossterm::{
@@ -45,7 +44,7 @@ fn read_first_date<R: Read>(file: R) -> Result<Option<Date>, RhitError> {
             debug!("line too short"); // doesn't contain a log
             continue;
         }
-        match LogLine::from_str(&line) {
+        match FullLogLine::parse(&line) {
             Ok(l) => {
                 return Ok(Some(l.date()));
             }
@@ -172,10 +171,10 @@ impl<'c, C: LineConsumer> FileReader<'c, C> {
             if reader.read_line(&mut line)? == 0 {
                 break; // EOF
             }
-            match LogLine::from_str(&line) {
+            match FullLogLine::parse(&line) {
                 Ok(log_line) => {
                     let filtered_out = !self.filterer.accepts(&log_line);
-                    self.consumer.eat_line(log_line, &line, filtered_out);
+                    self.consumer.eat_line(&log_line, &line, filtered_out);
                 }
                 Err(e) => {
                     // we only log the first error

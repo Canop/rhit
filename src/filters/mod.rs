@@ -33,14 +33,14 @@ pub enum Filter {
 }
 
 impl Filter {
-    pub fn accepts(&self, line: &LogLine) -> bool {
+    pub fn accepts(&self, line: &FullLogLine) -> bool {
         match self {
             //Self::Date(f) => f.contains(line.date()),
             Self::DateTime(f) => f.contains(line.date_time),
-            Self::Ip(f) => f.accepts(&line.remote_addr),
+            Self::Ip(f) => f.accepts(line.remote_addr),
             Self::Method(f) => f.contains(line.method),
-            Self::Path(f) => f.accepts(&line.path),
-            Self::Referer(f) => f.accepts(&line.referer),
+            Self::Path(f) => f.accepts(line.path),
+            Self::Referer(f) => f.accepts_option(line.referer),
             Self::Status(f) => f.accepts(line.status),
             Self::Time(f) => f.contains(line.time()),
         }
@@ -140,7 +140,7 @@ impl Filterer {
         }
         None
     }
-    pub fn accepts(&mut self, line: &LogLine) -> bool {
+    pub fn accepts(&mut self, line: &FullLogLine) -> bool {
         for filtering in &mut self.filterings {
             if !filtering.filter.accepts(line) {
                 filtering.removed_count += 1;

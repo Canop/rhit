@@ -14,7 +14,7 @@ struct JsonPrinter {
 impl LineConsumer for JsonPrinter {
     fn eat_line(
         &mut self,
-        line: LogLine,
+        line: &FullLogLine<'_>,
         _raw_line: &str,
         filtered_out: bool,
     ) {
@@ -42,8 +42,8 @@ impl LineConsumer for JsonPrinter {
             line.path,
             line.status,
             line.bytes_sent,
-            line.referer,
-            line.user_agent
+            line.referer.unwrap_or("-"),
+            line.user_agent.unwrap_or("-"),
         );
         self.written += 1;
     }
@@ -66,3 +66,4 @@ pub fn print_json_lines(
     time!("reading files", file_reader.read_all_files())?;
     Ok(())
 }
+

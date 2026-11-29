@@ -12,8 +12,8 @@ pub fn print_user_agents(
     };
 
     let section = Section {
-        groups_name: "User-Agents",
-        group_key: "path",
+        groups_name: "user agents",
+        group_key: "user agent",
         view: View::Limited(limit),
         changes: true,
     };
@@ -21,7 +21,7 @@ pub fn print_user_agents(
         &section,
         log_lines,
         |_: &&LogLine| true,
-        |line| &line.user_agent,
+        |line| line.user_agent.as_deref().unwrap_or("-"),
         trend_computer,
     );
 }

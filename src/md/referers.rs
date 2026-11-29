@@ -22,8 +22,8 @@ pub fn print_referers(
     printer.print_groups(
         &section,
         log_lines,
-        |line| line.referer.len() > 1,
-        |line| &line.referer,
+        |line| line.referer.is_some(),
+        |line| line.referer.as_deref().unwrap_or_default(),
         trend_computer,
     );
 }

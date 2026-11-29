@@ -8,6 +8,7 @@ use {
 /// the content for a base being built
 #[derive(Default)]
 struct BaseContent {
+    load_plan: LoadPlan,
     lines: Vec<LogLine>,
     bar_idx: usize,
     unfiltered_histogram: DateHistogram,
@@ -24,7 +25,7 @@ impl LineConsumer for BaseContent {
     }
     fn eat_line(
         &mut self,
-        mut log_line: LogLine,
+        log_line: &FullLogLine<'_>,
         _raw_line: &str,
         filtered_out: bool,
     ) {
@@ -42,6 +43,7 @@ impl LineConsumer for BaseContent {
         if !filtered_out {
             fbars[self.bar_idx].hits += 1;
             fbars[self.bar_idx].bytes_sent += log_line.bytes_sent;
+            let mut log_line = log_line.to_log_line(self.load_plan);
             log_line.date_idx = self.bar_idx;
             self.lines.push(log_line);
         }
@@ -63,7 +65,10 @@ impl LogBase {
         paths: &[PathBuf],
         args: &args::Args,
     ) -> Result<Self, RhitError> {
-        let mut base_content = BaseContent::default();
+        let mut base_content = BaseContent {
+            load_plan: LoadPlan::for_fields(&args.fields),
+            ..Default::default()
+        };
         let mut file_reader = FileReader::new(paths, args, &mut base_content)?;
         time!("reading files", file_reader.read_all_files())?;
         let filterer = file_reader.filterer();

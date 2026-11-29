@@ -17,7 +17,7 @@ impl LineConsumer for CsvPrinter {
     }
     fn eat_line(
         &mut self,
-        line: LogLine,
+        line: &FullLogLine<'_>,
         _raw_line: &str,
         filtered_out: bool,
     ) {
@@ -31,7 +31,7 @@ impl LineConsumer for CsvPrinter {
             line.path,
             line.status,
             line.bytes_sent,
-            line.referer,
+            line.referer.unwrap_or("-"),
         );
     }
 }

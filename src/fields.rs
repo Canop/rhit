@@ -236,11 +236,11 @@ mod fields_parsing_tests {
     fn parse_fields_algebric_no_default() {
         assert_eq!(
             Fields::from_str("all+ref+i").unwrap(),
-            Fields(vec![Dates, Times, Methods, Status, Paths, Referers, Ip]),
+            Fields(vec![Dates, Times, Methods, Status, Paths, UserAgents, Referers, Ip]),
         );
         assert_eq!(
             Fields::from_str("all-ref-i").unwrap(),
-            Fields(vec![Dates, Times, Methods, Status, Paths]),
+            Fields(vec![Dates, Times, Methods, Status, Paths, UserAgents]),
         );
         assert_eq!(
             Fields::from_str("s-m").unwrap(),
@@ -248,11 +248,11 @@ mod fields_parsing_tests {
         );
         assert_eq!(
             Fields::from_str("all-i,").unwrap(),
-            Fields(vec![Dates, Times, Methods, Status, Referers, Paths]),
+            Fields(vec![Dates, Times, Methods, Status, Referers, Paths, UserAgents]),
         );
         assert_eq!(
             Fields::from_str("all-date-p").unwrap(),
-            Fields(vec![Times, Methods, Status, Ip, Referers]),
+            Fields(vec![Times, Methods, Status, Ip, Referers, UserAgents]),
         );
     }
 

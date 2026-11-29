@@ -105,6 +105,9 @@ Referer filters are specified with `--referer` or `-r`.
 
 They follow exactly the same syntax than [path filters](#filter-by-path).
 
+Hits without referer (logged as `"-"` by nginx) match no pattern: `-r github` excludes them while `-r '!github'` keeps them.
+To see only the hits without referer, use `-r '!.'`.
+
 Example:
 
 ![filter by referer](img/filter-referer.png)

@@ -18,7 +18,7 @@ impl LineConsumer for RawPrinter {
     }
     fn eat_line(
         &mut self,
-        _log_line: LogLine,
+        _log_line: &FullLogLine<'_>,
         raw_line: &str,
         filtered_out: bool,
     ) {

@@ -135,9 +135,13 @@ impl StrFilter {
         Ok(Self { expr })
     }
     pub fn accepts(&self, candidate: &str) -> bool {
+        self.accepts_option(Some(candidate))
+    }
+    /// No pattern matches an absent candidate.
+    pub fn accepts_option(&self, candidate: Option<&str>) -> bool {
         self.expr
             .eval(
-                |r| r.is_match(candidate),
+                |r| candidate.map_or(false, |c| r.is_match(c)),
                 |op, a, b| op.eval(a, b),
                 |op, &a| op.short_circuit(a),
             )
@@ -189,6 +193,20 @@ mod str_filter_tests {
         assert_eq!(f.accepts("/z/dystroy/mieaou/b"), false);
         assert_eq!(f.accepts("/a/blog/dystroy"), false);
         assert_eq!(f.accepts("/a/blog/"), false);
+    }
+
+    #[test]
+    fn test_absent() {
+        let f = StrFilter::new("github").unwrap();
+        assert_eq!(f.accepts_option(None), false);
+        let f = StrFilter::new("!github").unwrap();
+        assert_eq!(f.accepts_option(None), true);
+        let f = StrFilter::new(".").unwrap();
+        assert_eq!(f.accepts_option(None), false);
+        assert_eq!(f.accepts_option(Some("https://github.com/")), true);
+        let f = StrFilter::new("!.").unwrap();
+        assert_eq!(f.accepts_option(None), true);
+        assert_eq!(f.accepts_option(Some("https://github.com/")), false);
     }
 
 }

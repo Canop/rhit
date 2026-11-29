@@ -1,3 +1,6 @@
+### next
+- referer filters don't match hits without referer anymore, use `-r '!.'` to select those hits
+
 <a name="v2.0.4"></a>
 ### v2.0.4 - 2025-12-04
 - fix rhit not compiling anymore without `--locked` - Fix #34

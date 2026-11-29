@@ -1,7 +1,7 @@
 use {
     crate::{
         Date,
-        LogLine,
+        FullLogLine,
     },
 };
 
@@ -13,7 +13,7 @@ pub trait LineConsumer {
     }
     fn eat_line(
         &mut self,
-        log_line: LogLine,
+        log_line: &FullLogLine<'_>,
         raw_line: &str,
         filtered_out: bool,
     );
