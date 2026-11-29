@@ -25,10 +25,11 @@ pub fn print_paths(
         changes: true,
     };
     let all_paths = printer.all_paths;
+    let resources = interner.table(is_resource_path);
     printer.print_groups(
         &section,
         log_lines,
-        |line| all_paths || !line.path.map_or(false, |p| is_resource_path(interner.resolve(p))),
+        |line| all_paths || !line.path.map_or(false, |p| resources[p]),
         |line| interner.interned(line.path, ""),
         trend_computer,
     );

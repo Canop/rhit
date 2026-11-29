@@ -4,6 +4,7 @@ use {
         fmt,
         hash::{Hash, Hasher},
         num::NonZeroU32,
+        ops::Index,
     },
 };
 
@@ -19,6 +20,12 @@ pub struct StrInterner {
     syms: FxHashMap<&'static str, Sym>,
     values: Vec<&'static str>,
 }
+
+/// Values computed once per string of a `StrInterner`, indexed by `Sym`.
+///
+/// Like `StrInterner::resolve`, only valid for the interner's symbols.
+#[derive(Debug)]
+pub struct SymTable<T>(Vec<T>);
 
 /// A string with its symbol, hashed and compared by symbol
 #[derive(Debug, Clone, Copy)]
@@ -52,11 +59,21 @@ impl StrInterner {
             s: sym.map_or(absent, |sym| self.resolve(sym)),
         }
     }
+    pub fn table<T>(&self, f: impl Fn(&str) -> T) -> SymTable<T> {
+        SymTable(self.values.iter().map(|s| f(s)).collect())
+    }
     pub fn len(&self) -> usize {
         self.values.len()
     }
     pub fn is_empty(&self) -> bool {
         self.values.is_empty()
+    }
+}
+
+impl<T> Index<Sym> for SymTable<T> {
+    type Output = T;
+    fn index(&self, sym: Sym) -> &T {
+        &self.0[sym.0.get() as usize - 1]
     }
 }
 
@@ -104,5 +121,8 @@ mod interner_tests {
         assert_eq!(interner.len(), 2);
         assert_eq!(interner.interned(Some(c), "-").to_string(), "/blog");
         assert_eq!(interner.interned(None, "-").to_string(), "-");
+        let lengths = interner.table(str::len);
+        assert_eq!(lengths[a], 11);
+        assert_eq!(lengths[c], 5);
     }
 }
