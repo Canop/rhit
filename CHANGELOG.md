@@ -4,6 +4,7 @@
 - user agent in CSV and JSON exports
 - referer filters don't match hits without referer anymore, use `-r '!.'` to select those hits
 - unrecognized names in `--fields` are now errors
+- fix dates appearing several times when log files overlap, eg with one log per vhost
 - much lower memory usage and faster loading
 - MSRV changed from 1.60 to 1.85
 
