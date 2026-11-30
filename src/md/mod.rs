@@ -1,4 +1,5 @@
 mod addr;
+mod grouping;
 mod paths;
 mod referers;
 pub mod summary;
@@ -10,6 +11,7 @@ mod skin;
 mod user_agents;
 
 pub use {
+    grouping::*,
     printer::*,
     section::*,
 };

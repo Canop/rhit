@@ -1,17 +1,10 @@
 use {
     crate::*,
-    std::{
-        fmt::Display,
-        hash::Hash,
-    },
 };
 
 /// A non empty group of lines, with a common characteristic,
 /// for stats
-pub struct LineGroup<'b, T>
-where
-        T: Display + Hash + Eq + 'b,
-{
+pub struct LineGroup<'b, T> {
     pub value: T,
     pub lines: Vec<&'b LogLine>, // guaranteed not empty
     pub trend: Trend,
@@ -19,10 +12,7 @@ where
     pub key_sum: u64,
 }
 
-impl<'b, T> LineGroup<'b, T>
-where
-        T: Display + Hash + Eq + 'b,
-{
+impl<'b, T> LineGroup<'b, T> {
     pub fn new(
         value: T,
         lines: Vec<&'b LogLine>,

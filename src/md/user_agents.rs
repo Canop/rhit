@@ -1,5 +1,5 @@
 use crate::{LogLine, StrInterner, TrendComputer};
-use crate::md::{Printer, Section, View};
+use crate::md::{group_by_sym, Printer, Section, View};
 
 pub fn print_user_agents(
     log_lines: &[LogLine],
@@ -18,11 +18,6 @@ pub fn print_user_agents(
         view: View::Limited(limit),
         changes: true,
     };
-    printer.print_groups(
-        &section,
-        log_lines,
-        |_: &&LogLine| true,
-        |line| interner.interned(line.user_agent, "-"),
-        trend_computer,
-    );
+    let groups = group_by_sym(log_lines.iter(), interner, |line| line.user_agent, "-");
+    printer.print_groups(&section, groups, log_lines.len(), trend_computer);
 }

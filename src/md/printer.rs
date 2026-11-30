@@ -1,14 +1,12 @@
 use {
     super::*,
     crate::*,
-    have::Fun,
     itertools::*,
     minimad::{OwningTemplateExpander, TextTemplate},
     num_format::{Locale, ToFormattedString, WriteFormatted},
     std::{
         cmp::Reverse,
         fmt::Display,
-        hash::Hash,
     },
     termimad::*,
 };
@@ -108,47 +106,38 @@ impl Printer {
         }
     }
 
-    pub fn print_groups<'b, T, F, G>(
+    /// Print the groups of a section.
+    ///
+    /// `total_count` is the number of lines the percentages refer to.
+    pub fn print_groups<T: Display>(
         &self,
         section: &Section,
-        log_lines: &'b [LogLine],
-        filter: F,
-        grouper: G,
+        groups: Vec<(T, Vec<&LogLine>)>,
+        total_count: usize,
         trend_computer: Option<&TrendComputer>,
-    ) where
-        T: Display + Hash + Eq + 'b,
-        F: Fn(&&LogLine) -> bool,
-        G: for<'a> Fn(&'a &'b LogLine) -> T,
-    {
+    ) {
         if let Some(trend_computer) = trend_computer {
             self.print_groups_trends(
                 section,
-                log_lines,
-                filter,
-                grouper,
+                groups,
+                total_count,
                 trend_computer,
             );
         } else {
             self.print_groups_no_trends(
                 section,
-                log_lines,
-                filter,
-                grouper,
+                groups,
+                total_count,
             );
         }
     }
 
-    pub fn print_groups_no_trends<'b, T, F, G>(
+    fn print_groups_no_trends<T: Display>(
         &self,
         section: &Section,
-        log_lines: &'b [LogLine],
-        filter: F,
-        grouper: G,
-    ) where
-        T: Display + Hash + Eq + 'b,
-        F: Fn(&&LogLine) -> bool,
-        G: for<'a> Fn(&'a &'b LogLine) -> T,
-    {
+        groups: Vec<(T, Vec<&LogLine>)>,
+        total_count: usize,
+    ) {
         struct Group<'b> {
             lines: Vec<&'b LogLine>,
             bytes: u64,
@@ -159,18 +148,13 @@ impl Printer {
             .set_default("")
             .set("groups-name", section.groups_name)
             .set("group-key", section.group_key);
-        log_lines
-            .iter()
-            .filter(filter)
-            .into_group_map_by(grouper)
-            .fun(|g| {
-                expander.set("groups-count", g.len().to_formatted_string(&Locale::en));
-                if let View::Limited(limit) = section.view {
-                    if g.len() > limit {
-                        expander.set("limited", format!("{} most frequent:", limit));
-                    }
-                }
-            })
+        expander.set("groups-count", groups.len().to_formatted_string(&Locale::en));
+        if let View::Limited(limit) = section.view {
+            if groups.len() > limit {
+                expander.set("limited", format!("{} most frequent:", limit));
+            }
+        }
+        groups
             .into_iter()
             .map(|(value, lines)| {
                 let bytes: u64 = lines
@@ -192,28 +176,20 @@ impl Printer {
                     .set("idx", idx+1)
                     .set("group-value", value)
                     .set_md("hits", self.md_hits(g.lines.len()))
-                    .set("percent", to_percent(g.lines.len(), log_lines.len()))
+                    .set("percent", to_percent(g.lines.len(), total_count))
                     .set_md("bytes", self.md_bytes(g.bytes));
             });
         self.print(expander, MD_GROUPS_NO_TRENDS);
     }
 
-    pub fn print_groups_trends<'b, T, F, G>(
+    fn print_groups_trends<T: Display>(
         &self,
         section: &Section,
-        log_lines: &'b [LogLine],
-        filter: F,
-        grouper: G,
+        groups: Vec<(T, Vec<&LogLine>)>,
+        total_count: usize,
         trend_computer: &TrendComputer,
-    ) where
-        T: Display + Hash + Eq + 'b,
-        F: Fn(&&LogLine) -> bool,
-        G: for<'a> Fn(&'a &'b LogLine) -> T,
-    {
-        let groups: Vec<LineGroup<T>> = log_lines
-            .iter()
-            .filter(filter)
-            .into_group_map_by(grouper)
+    ) {
+        let groups: Vec<LineGroup<T>> = groups
             .into_iter()
             .map(|(value, lines)| LineGroup::new(value, lines, trend_computer))
             .collect();
@@ -239,9 +215,9 @@ impl Printer {
             &title,
             section,
             popular_groups,
-            log_lines.len(),
+            total_count,
         );
-        if self.changes && section.changes && section.view.limit() < log_lines.len() {
+        if self.changes && section.changes && section.view.limit() < total_count {
             let limit = match self.detail_level {
                 0 => 5,
                 l => l * 10,
@@ -256,7 +232,7 @@ impl Printer {
                 &title,
                 section,
                 more_popular_groups,
-                log_lines.len(),
+                total_count,
             );
             let less_popular_groups = groups
                 .iter()
@@ -268,21 +244,18 @@ impl Printer {
                 &title,
                 section,
                 less_popular_groups,
-                log_lines.len(),
+                total_count,
             );
         }
     }
 
-    pub fn print_table_with_trends<'b, T, I>(
+    fn print_table_with_trends<'b, T: Display + 'b>(
         &self,
         title: &str,
         section: &Section,
-        groups: I,
+        groups: impl Iterator<Item = &'b LineGroup<'b, T>>,
         total_count: usize,
-    ) where
-        T: Display + Hash + Eq + 'b,
-        I: Iterator<Item = &'b LineGroup<'b, T>>,
-    {
+    ) {
         let mut rows_count = 0;
         let mut expander = OwningTemplateExpander::new();
         expander

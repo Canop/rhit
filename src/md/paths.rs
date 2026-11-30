@@ -26,11 +26,9 @@ pub fn print_paths(
     };
     let all_paths = printer.all_paths;
     let resources = interner.table(is_resource_path);
-    printer.print_groups(
-        &section,
-        log_lines,
-        |line| all_paths || !line.path.is_some_and(|p| resources[p]),
-        |line| interner.interned(line.path, ""),
-        trend_computer,
-    );
+    let lines = log_lines
+        .iter()
+        .filter(|line| all_paths || !line.path.is_some_and(|p| resources[p]));
+    let groups = group_by_sym(lines, interner, |line| line.path, "");
+    printer.print_groups(&section, groups, log_lines.len(), trend_computer);
 }

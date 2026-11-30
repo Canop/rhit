@@ -20,12 +20,7 @@ pub fn print_remote_addresses(
         view: View::Limited(limit),
         changes: true,
     };
-    printer.print_groups(
-        &section,
-        log_lines,
-        |_| true,
-        |line| interner.interned(line.remote_addr, ""),
-        trend_computer,
-    );
+    let groups = group_by_sym(log_lines.iter(), interner, |line| line.remote_addr, "");
+    printer.print_groups(&section, groups, log_lines.len(), trend_computer);
 }
 

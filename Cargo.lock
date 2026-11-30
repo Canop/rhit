@@ -440,12 +440,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "have"
-version = "0.1.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "129306f0c05f3555dea34155c9ea67c3be406886c40a06da099ce410dd5b702a"
-
-[[package]]
 name = "heck"
 version = "0.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -737,7 +731,6 @@ dependencies = [
  "cli-log",
  "file-size",
  "flate2",
- "have",
  "itertools",
  "lazy-regex",
  "memchr",

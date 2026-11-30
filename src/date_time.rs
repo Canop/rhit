@@ -79,8 +79,9 @@ impl DateTime {
         if s.len()<20 {
             return Err(ParseDateTimeError::UnexpectedEnd);
         }
-        if let Ok(year) = s[0..4].parse() {
-            // let's go with ISO 8601
+        if s.as_bytes()[4] == b'-' {
+            // ISO 8601, eg 2021-03-03T09:08:37+08:00
+            let year = s[0..4].parse()?;
             let month = s[5..7].parse()?;
             let day = s[8..10].parse()?;
             let hour = s[11..13].parse()?;

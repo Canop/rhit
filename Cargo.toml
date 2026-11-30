@@ -17,7 +17,6 @@ clap-help = "1.4.0"
 cli-log = "2.0"
 file-size = "1.0.3"
 flate2 = { version = "1.1", default-features = false, features = ["zlib-rs", "runtime_detection"] }
-have = "0.1.1"
 itertools = "0.15"
 lazy-regex = "3.3"
 memchr = "2"

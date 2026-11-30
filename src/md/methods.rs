@@ -14,12 +14,7 @@ pub fn print_methods(
         view: View::Full,
         changes: false,
     };
-    printer.print_groups(
-        &section,
-        log_lines,
-        |_| true,
-        |line| line.method,
-        trend_computer,
-    );
+    let groups = group_by_key(log_lines.iter(), |line| line.method);
+    printer.print_groups(&section, groups, log_lines.len(), trend_computer);
 }
 

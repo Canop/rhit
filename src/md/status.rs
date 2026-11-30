@@ -28,13 +28,8 @@ pub fn print_status_codes(
         view: View::Full,
         changes: false,
     };
-    printer.print_groups(
-        &section,
-        log_lines,
-        |_| true,
-        |line| line.status,
-        trend_computer,
-    );
+    let groups = group_by_key(log_lines.iter(), |line| line.status);
+    printer.print_groups(&section, groups, log_lines.len(), trend_computer);
 }
 
 fn to_percent(count: usize, total: usize) -> String {

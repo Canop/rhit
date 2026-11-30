@@ -20,11 +20,7 @@ pub fn print_referers(
         view: View::Limited(limit),
         changes: true,
     };
-    printer.print_groups(
-        &section,
-        log_lines,
-        |line| line.referer.is_some(),
-        |line| interner.interned(line.referer, ""),
-        trend_computer,
-    );
+    let lines = log_lines.iter().filter(|line| line.referer.is_some());
+    let groups = group_by_sym(lines, interner, |line| line.referer, "");
+    printer.print_groups(&section, groups, log_lines.len(), trend_computer);
 }
