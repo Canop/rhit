@@ -15,6 +15,7 @@ Rhit can show tables on the following fields:
 * (remote) IP
 * referer
 * path
+* user agent
 
 You can specify the list of fields on which you want sorted tables.
 
@@ -26,7 +27,7 @@ The syntax is best explained with a few examples
 
 Goal | Argument
 -|-
-Only the paths | `--field path` or `-f path` or `-f p`
+Only the paths | `--fields path` or `-f path` or `-f p`
 IP and paths | `-f path+ip` or `-f p+i`
 The default fields *and* the IP | `-f +ip` or `-f +i`
 The default fields *and* IP and status | `-f +ip+status` or `-f +i+s`
@@ -34,13 +35,13 @@ The default fields minus dates | `-f -d`
 The default fields with IP but not dates | `-f +i-d`
 Default fields but paths moved to the end | `-f +p`
 All fields except the paths | `-f all-paths` or `-f a-p`
-All the fields, with dates moved to the end | `f all+dates` or `-f a+d`
+All the fields, with dates moved to the end | `-f all+dates` or `-f a+d`
 
 # Date
 
 This field is shown by an histogram.
 
-You choose it with `--field date`, that you may shorten in `-f date` or `-f d`:
+You choose it with `--fields date`, that you may shorten in `-f date` or `-f d`:
 
 ![date](img/fields-date.png)
 
@@ -50,22 +51,22 @@ By default the length of the bars is based on the hit counts (in pink). You may 
 
 This field is shown by an histogram with 24 bars: one per hour.
 
-You choose it with `--field time`, that you may shorten in `-f d`.
+You choose it with `--fields time`, that you may shorten in `-f time` or `-f t`.
 
 Note that the time is the the server's time.
 
 # Remote IP
 
-The remote adresses table isn't displayed by default.
+The remote addresses table isn't displayed by default.
 
 To see it alone use `rhit -f i`.
 To see it with default fields, use `rhit -f +i`
 
 ![ip](img/fields-ip.png)
 
-As for most fields, you see the number of different values (here the 24,691 remote adresses), the most frequent ones, of for each of them the hits, bytes sent, histogram per day and maybe a trend.
+As for most fields, you see the number of different values (here the 24,691 remote addresses), the most frequent ones, and for each of them the hits, bytes sent, histogram per day and maybe a trend.
 
-If you want more frequent adresses, use the `--length` field, for example `rhit -l 3`.
+If you want more frequent addresses, use the `--length` argument, for example `rhit -l 3`.
 
 # Method
 
@@ -75,7 +76,7 @@ To see it use `rhit -f +m`:
 
 ![method](img/fields-method.png)
 
-As you'd see by [exporting the lines](../export) with `rhit -m other --lines`, the "other" methods are usually client errors, that is malformed requests.
+As you'd see by [exporting the lines](../export) with `rhit -m other -o raw`, the "other" methods are usually client errors, that is malformed requests.
 
 # Path
 
@@ -93,7 +94,7 @@ If you don't want this filter, use the `--all` argument:
 
 # Referer
 
-The referer is one of the default fields. If you want ot see it alone, do `rhit -f ref`
+The referer is one of the default fields. If you want to see it alone, do `rhit -f ref`
 
 *(yes, it's called "referer" and not "referrer" in the HTTP protocol, so I'll use this spelling everywhere in this documentation for consistency)*
 
@@ -101,6 +102,15 @@ The referer is one of the default fields. If you want ot see it alone, do `rhit 
 
 # Status
 
-The status is one of the default fields. If you want ot see it alone, do `rhit -f status`
+The status is one of the default fields. If you want to see it alone, do `rhit -f status`
 
 ![status](img/fields-status.png)
+
+# User agent
+
+The user agent table isn't displayed by default.
+
+To see it alone use `rhit -f ua` (or `-f u`).
+To see it with default fields, use `rhit -f +ua`.
+
+Hits without user agent are grouped under `-`.

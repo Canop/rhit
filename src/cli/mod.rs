@@ -27,7 +27,7 @@ fn print_analysis(paths: &[PathBuf], args: &args::Args) -> Result<(), RhitError>
 
 pub fn run() -> Result<(), RhitError> {
     let args = Args::parse();
-    debug!("args: {:#?}", &args);
+    debug!("args: {:#?}", args);
     if args.version {
         println!("{} {}", env!("CARGO_PKG_NAME"), env!("CARGO_PKG_VERSION"));
         return Ok(());

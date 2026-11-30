@@ -73,64 +73,90 @@ impl IntoIterator for Fields {
     }
 }
 
+impl Field {
+    /// The accepted names, the main one first, then the short one
+    /// and optional aliases. All names are lowercase.
+    pub fn names(self) -> &'static [&'static str] {
+        match self {
+            Self::Dates => &["date", "d", "dates"],
+            Self::Times => &["time", "t", "times"],
+            Self::Methods => &["method", "m", "methods"],
+            Self::Status => &["status", "s"],
+            Self::Ip => &["ip", "i", "ips"],
+            Self::Referers => &["referer", "r", "ref", "referers", "referrer", "referrers"],
+            Self::Paths => &["path", "p", "paths"],
+            Self::UserAgents => &["ua", "u", "useragent", "useragents"],
+        }
+    }
+}
+
+static ALL_NAMES: &[&str] = &["all", "a"];
+
+/// Return a description of the valid field names, eg "date (d), time (t), ..."
+pub fn field_names_help() -> String {
+    ALL_FIELDS
+        .iter()
+        .map(|field| field.names())
+        .chain(std::iter::once(ALL_NAMES))
+        .map(|names| format!("{} ({})", names[0], names[1]))
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
 #[derive(Debug, Error)]
 pub enum ParseFieldError {
-    #[error("unrecognized field start {0:?}")]
-    UnrecognizedFieldStart(char),
+    #[error(
+        "unrecognized field {0:?}. Valid fields: {}. \
+        Add fields with '+' or ',' and remove them with '-'.",
+        field_names_help(),
+    )]
+    UnrecognizedField(String),
+}
+
+impl Fields {
+    fn apply(&mut self, word: &str, negative: bool) -> Result<(), ParseFieldError> {
+        let word = word.to_ascii_lowercase();
+        if ALL_NAMES.contains(&word.as_str()) {
+            *self = if negative { Self::empty() } else { Self::all() };
+            return Ok(());
+        }
+        let field = ALL_FIELDS
+            .iter()
+            .copied()
+            .find(|field| field.names().contains(&word.as_str()))
+            .ok_or(ParseFieldError::UnrecognizedField(word))?;
+        if negative {
+            self.remove(field);
+        } else {
+            self.add(field);
+        }
+        Ok(())
+    }
 }
 
 impl FromStr for Fields {
     type Err = ParseFieldError;
     fn from_str(value: &str) -> Result<Self, Self::Err> {
-        //let additive = value.contains('+') || value.contains('-');
         let mut fields = if value.starts_with('+') || value.starts_with('-') {
             // if it starts with an addition or removal, the default set is implied
             Fields::default()
         } else {
             Fields::empty()
         };
-        let mut skip_alpha = false;
         let mut negative = false;
-        for c in value.chars() {
-            match c.to_ascii_lowercase() {
-                '+' | ' ' | ',' => {
-                    skip_alpha = false;
-                    negative = false;
-                }
-                '-' => {
-                    skip_alpha = false;
-                    negative = true;
-                }
-                'a' if !skip_alpha => {
-                    if negative {
-                        fields = Fields::empty();
-                    } else {
-                        fields = Fields::all();
+        let mut word_start = None;
+        let end = std::iter::once((value.len(), ','));
+        for (idx, c) in value.char_indices().chain(end) {
+            match c {
+                '+' | '-' | ',' | ' ' => {
+                    if let Some(start) = word_start.take() {
+                        fields.apply(&value[start..idx], negative)?;
                     }
-                    skip_alpha = true;
+                    negative = c == '-';
                 }
-                c if !skip_alpha => {
-                    let field = match c {
-                        'd' => Field::Dates,
-                        't' => Field::Times,
-                        's' => Field::Status,
-                        'a'|'i' => Field::Ip,
-                        'r' => Field::Referers,
-                        'p' => Field::Paths,
-                        'm' => Field::Methods,
-                        'u' => Field::UserAgents,
-                        _ => {
-                            return Err(ParseFieldError::UnrecognizedFieldStart(c));
-                        }
-                    };
-                    if negative {
-                        fields.remove(field);
-                    } else {
-                        fields.add(field);
-                    }
-                    skip_alpha = true;
+                _ => {
+                    word_start.get_or_insert(idx);
                 }
-                _ => {}
             }
         }
         Ok(fields)
@@ -254,6 +280,49 @@ mod fields_parsing_tests {
             Fields::from_str("all-date-p").unwrap(),
             Fields(vec![Times, Methods, Status, Ip, Referers, UserAgents]),
         );
+    }
+
+    #[test]
+    fn parse_fields_aliases() {
+        assert_eq!(
+            Fields::from_str("UA,Referrers,ips").unwrap(),
+            Fields(vec![UserAgents, Referers, Ip]),
+        );
+        assert_eq!(
+            Fields::from_str("+useragent-r").unwrap(),
+            Fields(vec![Dates, Status, Paths, UserAgents]),
+        );
+    }
+
+    #[test]
+    fn field_names_consistency() {
+        let mut seen: Vec<&str> = ALL_NAMES.to_vec();
+        for field in ALL_FIELDS {
+            let names = field.names();
+            assert!(names.len() >= 2, "{field:?} needs a main and a short name");
+            assert_eq!(names[1].len(), 1, "{field:?} short name must be one char");
+            for name in names {
+                assert_eq!(*name, name.to_ascii_lowercase(), "{name:?} must be lowercase");
+                assert!(!seen.contains(name), "{name:?} is used twice");
+                seen.push(name);
+            }
+        }
+    }
+
+    #[test]
+    fn parse_fields_unrecognized() {
+        for (value, word) in [
+            ("pathx", "pathx"),
+            ("zz", "zz"),
+            ("user-agent", "user"),
+            ("+i,agent", "agent"),
+            ("abc", "abc"),
+        ] {
+            match Fields::from_str(value) {
+                Err(ParseFieldError::UnrecognizedField(w)) => assert_eq!(w, word),
+                other => panic!("unexpected result for {value:?}: {other:?}"),
+            }
+        }
     }
 
 }

@@ -1,5 +1,10 @@
 ### next
+- user agents table, with `-f ua` - Fix #15 - Thanks @Joshix-1
+- user agent filter, with `--user-agent` or `-u`
+- user agent column in CSV export
 - referer filters don't match hits without referer anymore, use `-r '!.'` to select those hits
+- unrecognized names in `--fields` are now errors
+- much lower memory usage and faster loading
 
 <a name="v2.0.4"></a>
 ### v2.0.4 - 2025-12-04

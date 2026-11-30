@@ -112,6 +112,18 @@ Example:
 
 ![filter by referer](img/filter-referer.png)
 
+# Filter by User Agent
+
+User agent filters are specified with `--user-agent` or `-u`.
+
+They follow exactly the same syntax than [path filters](#filter-by-path), and hits without user agent are handled like [hits without referer](#filter-by-referer).
+
+Example | Meaning
+-|-
+`-u Firefox` | user agent contains "Firefox"
+`-u 'Firefox,!Windows'` | user agent contains "Firefox" but not "Windows"
+`-u '!.'` | hits without user agent
+
 # Filter by Status
 
 Status filters are specified with `--status` or `-s`.

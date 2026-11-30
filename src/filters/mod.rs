@@ -30,6 +30,7 @@ pub enum Filter {
     Referer(StrFilter),
     Status(StatusFilter),
     Time(TimeFilter),
+    UserAgent(StrFilter),
 }
 
 impl Filter {
@@ -43,6 +44,7 @@ impl Filter {
             Self::Referer(f) => f.accepts_option(line.referer),
             Self::Status(f) => f.accepts(line.status),
             Self::Time(f) => f.contains(line.time()),
+            Self::UserAgent(f) => f.accepts_option(line.user_agent),
         }
     }
     pub fn field_name(&self) -> &'static str {
@@ -54,6 +56,7 @@ impl Filter {
             Self::Referer(_) => "referer", // it looks like it's the usual orthograph
             Self::Status(_) => "status",
             Self::Time(_) => "time",
+            Self::UserAgent(_) => "user agent",
         }
     }
 }
@@ -127,6 +130,12 @@ impl Filterer {
             filterings.push(Filtering::new(
                 s,
                 Filter::Time(TimeFilter::from_str(s)?),
+            ));
+        }
+        if let Some(s) = &args.user_agent {
+            filterings.push(Filtering::new(
+                s,
+                Filter::UserAgent(StrFilter::new(s)?),
             ));
         }
         Ok(Self { first_date, filterings })

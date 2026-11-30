@@ -1,5 +1,6 @@
 use {
     crate::{
+        field_names_help,
         Key,
         Fields,
         Output,
@@ -8,6 +9,16 @@ use {
     std::path::PathBuf,
     termimad::crossterm::tty::IsTty,
 };
+
+fn fields_help() -> String {
+    format!(
+        "Comma separated list of hit fields to display. \
+        Use `-f a` to get all fields. \
+        Use `-f +i` to add ip. \
+        Available fields: {}.",
+        field_names_help(),
+    )
+}
 
 /// Program launch argument
 #[derive(Debug, Default, Parser)]
@@ -34,14 +45,10 @@ pub struct Args {
     #[arg(short, long, default_value = "1")]
     pub length: usize,
 
-    /// Comma separated list of hit fields to display.
-    /// Use `-f a` to get all fields.
-    /// Use `-f +i` to add ip.
-    /// Available fields: `date,time,method,status,ip,ref,path`.
-    #[arg(short, long, default_value = "date,status,ref,path")]
+    #[arg(short, long, default_value = "date,status,ref,path", help = fields_help())]
     pub fields: Fields,
 
-    /// Add tables with more popular and less popular entries (ip, referers and paths)
+    /// Add tables with more popular and less popular entries (ip, referers, paths and user agents)
     #[arg(short, long)]
     pub changes: bool,
 
@@ -77,6 +84,11 @@ pub struct Args {
     /// (eg: `-t '>19:30'` to get evening hits)
     #[arg(short, long)]
     pub time: Option<String>,
+
+    /// Pattern for user agent filtering
+    /// (eg: `-u 'Firefox,!Windows'`)
+    #[arg(short, long)]
+    pub user_agent: Option<String>,
 
     /// Show all paths, including resources
     #[arg(short, long)]

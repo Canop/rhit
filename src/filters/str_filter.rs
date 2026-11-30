@@ -81,7 +81,7 @@ impl StrFilter {
                     if expr.accept_closing_par() {
                         expr.close_par();
                     } else {
-                        println!("expr: {:#?}", &expr);
+                        println!("expr: {:#?}", expr);
                         return invalid(pattern, "unexpected closing parenthesis");
                     }
                 }

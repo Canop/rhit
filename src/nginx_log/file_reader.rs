@@ -19,7 +19,7 @@ use {
 };
 
 pub fn get_file_first_date(path: &Path) -> Result<Option<Date>, RhitError> {
-    debug!("reading date in file {:?}", &path);
+    debug!("reading date in file {:?}", path);
     let file = File::open(path)?;
     if path.extension().and_then(|e| e.to_str()) == Some("gz") {
         let file = BufReader::new(file);
@@ -49,7 +49,7 @@ fn read_first_date<R: Read>(file: R) -> Result<Option<Date>, RhitError> {
                 return Ok(Some(l.date()));
             }
             _ => {
-                debug!("skipping line {:?}", &line);
+                debug!("skipping line {:?}", line);
             }
         }
         line.clear();
@@ -193,7 +193,7 @@ impl<'c, C: LineConsumer> FileReader<'c, C> {
             }
         }
         if errors > 0 {
-            warn!("{} errors in {:?}", errors, &path);
+            warn!("{} errors in {:?}", errors, path);
         }
         Ok(())
     }
