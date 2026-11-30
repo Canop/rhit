@@ -1,11 +1,11 @@
-/// Splits chunks of bytes into lines, each one with its ending newline,
-/// the last one possibly without
+/// Builds lines from chunks of bytes cut anywhere, each line with its
+/// ending newline, the last one possibly without
 #[derive(Debug, Default)]
-pub struct LineSplitter {
+pub struct LineFramer {
     carry: Vec<u8>, // start of a line, waiting for the next chunk
 }
 
-impl LineSplitter {
+impl LineFramer {
     /// Call `f` on each line completed by this chunk
     pub fn feed(&mut self, chunk: &[u8], mut f: impl FnMut(&[u8])) {
         let mut start = 0;
@@ -36,7 +36,7 @@ impl LineSplitter {
 }
 
 #[cfg(test)]
-mod line_splitter_tests {
+mod line_framer_tests {
     use super::*;
 
     #[test]
@@ -53,11 +53,11 @@ mod line_splitter_tests {
             let expected: Vec<&[u8]> = text.split_inclusive(|&b| b == b'\n').collect();
             for chunk_size in 1..=text.len() + 1 {
                 let mut lines: Vec<Vec<u8>> = Vec::new();
-                let mut splitter = LineSplitter::default();
+                let mut framer = LineFramer::default();
                 for chunk in text.chunks(chunk_size) {
-                    splitter.feed(chunk, |l| lines.push(l.to_vec()));
+                    framer.feed(chunk, |l| lines.push(l.to_vec()));
                 }
-                splitter.finish(|l| lines.push(l.to_vec()));
+                framer.finish(|l| lines.push(l.to_vec()));
                 assert_eq!(lines, expected, "text {text:?}, chunk size {chunk_size}");
             }
         }

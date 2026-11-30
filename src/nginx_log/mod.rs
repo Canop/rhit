@@ -3,7 +3,7 @@ mod file_reader;
 mod full_log_line;
 mod interner;
 mod line_consumer;
-mod line_splitter;
+mod line_framer;
 mod load_plan;
 mod log_base;
 mod log_line;
@@ -15,7 +15,7 @@ pub use {
     full_log_line::*,
     interner::*,
     line_consumer::*,
-    line_splitter::*,
+    line_framer::*,
     load_plan::*,
     log_base::*,
     log_line::*,

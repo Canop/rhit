@@ -235,17 +235,17 @@ impl<'c, C: LineConsumer> FileReader<'c, C> {
     ) -> Result<(), RhitError> {
         debug!("reading file {:?}", path);
         let mut errors = 0;
-        let mut splitter = LineSplitter::default();
+        let mut framer = LineFramer::default();
         loop {
             let Ok(chunk) = chunks.recv() else {
                 return Ok(()); // the reading thread stopped
             };
             match chunk {
                 Chunk::Data(buf) => {
-                    splitter.feed(&buf, |line| self.parse_line(line, &mut errors));
+                    framer.feed(&buf, |line| self.parse_line(line, &mut errors));
                 }
                 Chunk::End(end) => {
-                    splitter.finish(|line| self.parse_line(line, &mut errors));
+                    framer.finish(|line| self.parse_line(line, &mut errors));
                     if errors > 0 {
                         warn!("{} errors in {:?}", errors, path);
                     }
