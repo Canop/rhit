@@ -141,7 +141,7 @@ impl StrFilter {
     pub fn accepts_option(&self, candidate: Option<&str>) -> bool {
         self.expr
             .eval(
-                |r| candidate.map_or(false, |c| r.is_match(c)),
+                |r| candidate.is_some_and(|c| r.is_match(c)),
                 |op, a, b| op.eval(a, b),
                 |op, &a| op.short_circuit(a),
             )

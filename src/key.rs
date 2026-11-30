@@ -3,16 +3,11 @@ use {
     thiserror::Error,
 };
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Key {
+    #[default]
     Hits,
     Bytes,
-}
-
-impl Default for Key {
-    fn default() -> Self {
-        Self::Hits
-    }
 }
 
 #[derive(Debug, Error)]

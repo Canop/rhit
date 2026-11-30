@@ -64,7 +64,7 @@ impl DateHistogram {
         );
         let max_bar = max_bar as f32;
         for bar in &self.bars {
-            if printer.date_filter.map_or(true, |f| f.overlaps(bar.date)) {
+            if printer.date_filter.is_none_or(|f| f.overlaps(bar.date)) {
                 let value = if printer.key == Key::Hits { bar.hits } else { bar.bytes_sent };
                 let part = (value as f32) / max_bar;
                 expander.sub("bars")

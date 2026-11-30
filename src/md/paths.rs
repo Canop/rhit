@@ -29,7 +29,7 @@ pub fn print_paths(
     printer.print_groups(
         &section,
         log_lines,
-        |line| all_paths || !line.path.map_or(false, |p| resources[p]),
+        |line| all_paths || !line.path.is_some_and(|p| resources[p]),
         |line| interner.interned(line.path, ""),
         trend_computer,
     );

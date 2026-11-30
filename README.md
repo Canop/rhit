@@ -17,9 +17,9 @@
 
 **[Rhit](https://dystroy.org/rhit)** reads your nginx log files in their standard location(even gzipped), does some analysis and tells you about it in pretty tables in your console, storing and polluting nothing.
 
-It lets you filter hits by dates, status, referers or paths, and does trend analysis.
+It lets you filter hits on any field, and does trend analysis.
 
-And it's fast enough (about one second per million lines) so you can iteratively try queries to build your insight.
+And it's fast enough (several million lines per second) so you can iteratively try queries to build your insight.
 
 Here's looking at dates and trends on January hits with status 2xx and 3xx:
 

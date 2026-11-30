@@ -8,7 +8,7 @@ edition = "2021"
 keywords = ["log", "nginx", "analyzer"]
 license = "MIT"
 categories = ["command-line-utilities"]
-rust-version = "1.60"
+rust-version = "1.82"
 
 [dependencies]
 bet = "1.0.4"

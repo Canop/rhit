@@ -63,7 +63,7 @@ impl<'p> FileFinder<'p> {
 pub fn is_access_log_path(path: &Path) -> bool {
     path.file_name()
         .and_then(|n| n.to_str())
-        .map_or(false, |name| {
+        .is_some_and(|name| {
             name.contains("access.log")
         })
 }
