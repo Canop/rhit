@@ -12,7 +12,6 @@ mod filters;
 mod histo_line;
 mod json;
 mod key;
-mod leak;
 mod line_group;
 mod method;
 mod nginx_log;
@@ -23,9 +22,6 @@ mod trend;
 mod trend_computer;
 pub mod md;
 pub mod output;
-
-#[global_allocator]
-static ALLOC: leak::LeakingAllocator = leak::LeakingAllocator::new();
 
 pub use {
     cli::*,
