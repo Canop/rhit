@@ -30,6 +30,12 @@ pub struct FullLogLine<'s> {
     pub user_agent: Option<&'s str>,
 }
 
+/// Split around the first occurrence of an ASCII byte
+fn split_once_byte(s: &str, b: u8) -> Option<(&str, &str)> {
+    let i = s.bytes().position(|c| c == b)?;
+    Some((&s[..i], &s[i + 1..]))
+}
+
 /// Interpret nginx's `"-"` as an absent value
 fn present(s: &str) -> Option<&str> {
     if s == "-" { None } else { Some(s) }
@@ -40,13 +46,14 @@ impl<'s> FullLogLine<'s> {
         let mut ranger = Ranger::new(s);
         let remote_addr = ranger.until(b' ')?;
         let date_time = DateTime::from_nginx(ranger.between(b'[', b']')?)?;
-        let mut request = ranger.between(b'"', b'"')?.split(' ');
-        let (method, path) = match (request.next(), request.next()) {
-            (Some(method), Some(path)) => (Method::from(method), path),
-            (Some(path), None) => (Method::None, path),
-            _ => unreachable!(),
+        let request = ranger.between(b'"', b'"')?;
+        let (method, rest) = match split_once_byte(request, b' ') {
+            Some((method, rest)) => (Method::from(method), rest),
+            None => (Method::None, request),
         };
-        let path = path.split('?').next().unwrap();
+        // the path ends before the query or the protocol
+        let path_end = memchr::memchr2(b' ', b'?', rest.as_bytes()).unwrap_or(rest.len());
+        let path = &rest[..path_end];
         let status = ranger.between(b' ', b' ')?.parse()?;
         let bytes_sent = ranger.until(b' ')?.parse()?;
         let referer = present(ranger.between(b'"', b'"')?);
@@ -112,6 +119,14 @@ mod log_line_parsing_tests {
             ll.user_agent,
             Some("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/73.0.3683.103 Safari/537.36"),
         );
+    }
+
+    static NO_PROTOCOL_LINE: &str = r#"10.232.28.160 - - [22/Jan/2021:02:49:30 +0000] "GET /a/b?c=d" 200 99 "-" "-""#;
+    #[test]
+    fn parse_no_protocol_line() {
+        let ll = FullLogLine::parse(NO_PROTOCOL_LINE).unwrap();
+        assert_eq!(ll.method, Method::Get);
+        assert_eq!(ll.path, "/a/b");
     }
 
     static NO_USER_AGENT_LINE: &str = "10.232.28.160 - - [22/Jan/2021:02:49:30 +0000] \"GET /index.html HTTP/1.1\" 200 99 \"-\"\n";
