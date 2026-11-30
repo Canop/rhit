@@ -18,6 +18,9 @@ use {
     },
 };
 
+/// Capacity of the buffers used to read log files
+const BUFFER_CAPACITY: usize = 256 * 1024;
+
 pub fn get_file_first_date(path: &Path) -> Result<Option<Date>, RhitError> {
     debug!("reading date in file {:?}", path);
     let file = File::open(path)?;
@@ -155,7 +158,7 @@ impl<'c, C: LineConsumer> FileReader<'c, C> {
     fn read_file_lines(&mut self, path: &Path) -> Result<(), RhitError> {
         let file = File::open(path)?;
         if path.extension().and_then(|e| e.to_str()) == Some("gz") {
-            let file = BufReader::new(file);
+            let file = BufReader::with_capacity(BUFFER_CAPACITY, file);
             self.read_lines(GzDecoder::new(file), path)
         } else {
             self.read_lines(file, path)
@@ -163,7 +166,7 @@ impl<'c, C: LineConsumer> FileReader<'c, C> {
     }
     fn read_lines<R: Read>(&mut self, file: R, path: &Path) -> Result<(), RhitError> {
         debug!("reading file {:?}", path);
-        let mut reader = BufReader::new(file);
+        let mut reader = BufReader::with_capacity(BUFFER_CAPACITY, file);
         let mut line = String::new();
         let mut errors = 0;
         loop {
