@@ -235,41 +235,23 @@ impl<'c, C: LineConsumer> FileReader<'c, C> {
     ) -> Result<(), RhitError> {
         debug!("reading file {:?}", path);
         let mut errors = 0;
-        // a line split between two chunks
-        let mut carry = Vec::new();
+        let mut splitter = LineSplitter::default();
         loop {
             let Ok(chunk) = chunks.recv() else {
                 return Ok(()); // the reading thread stopped
             };
-            let buf = match chunk {
-                Chunk::Data(buf) => buf,
+            match chunk {
+                Chunk::Data(buf) => {
+                    splitter.feed(&buf, |line| self.parse_line(line, &mut errors));
+                }
                 Chunk::End(end) => {
-                    if !carry.is_empty() {
-                        self.parse_line(&carry, &mut errors);
-                    }
+                    splitter.finish(|line| self.parse_line(line, &mut errors));
                     if errors > 0 {
                         warn!("{} errors in {:?}", errors, path);
                     }
                     return Ok(end?);
                 }
-            };
-            let mut start = 0;
-            if !carry.is_empty() {
-                let Some(i) = memchr::memchr(b'\n', &buf) else {
-                    carry.extend_from_slice(&buf);
-                    continue;
-                };
-                carry.extend_from_slice(&buf[..=i]);
-                self.parse_line(&carry, &mut errors);
-                carry.clear();
-                start = i + 1;
             }
-            while let Some(i) = memchr::memchr(b'\n', &buf[start..]) {
-                let end = start + i + 1;
-                self.parse_line(&buf[start..end], &mut errors);
-                start = end;
-            }
-            carry.extend_from_slice(&buf[start..]);
         }
     }
     /// Parse a line, including its ending newline if any,
