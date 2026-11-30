@@ -38,21 +38,20 @@ fn present(s: &str) -> Option<&str> {
 impl<'s> FullLogLine<'s> {
     pub fn parse(s: &'s str) -> Result<Self, ParseLogError> {
         let mut ranger = Ranger::new(s);
-        let remote_addr = ranger.until(' ')?;
-        let date_time = DateTime::from_nginx(ranger.between('[', ']')?)?;
-        let mut request = ranger.between('"', '"')?.split(' ');
+        let remote_addr = ranger.until(b' ')?;
+        let date_time = DateTime::from_nginx(ranger.between(b'[', b']')?)?;
+        let mut request = ranger.between(b'"', b'"')?.split(' ');
         let (method, path) = match (request.next(), request.next()) {
             (Some(method), Some(path)) => (Method::from(method), path),
             (Some(path), None) => (Method::None, path),
             _ => unreachable!(),
         };
         let path = path.split('?').next().unwrap();
-        let status = ranger.between(' ', ' ')?.parse()?;
-        let bytes_sent = ranger.between(' ', ' ')?.parse()?;
-        let referer = present(ranger.between('"', '"')?);
+        let status = ranger.between(b' ', b' ')?.parse()?;
+        let bytes_sent = ranger.until(b' ')?.parse()?;
+        let referer = present(ranger.between(b'"', b'"')?);
         let user_agent = ranger
-            .until(' ')
-            .and_then(|_| ranger.between('"', '"'))
+            .between(b'"', b'"')
             .ok()
             .and_then(present);
         Ok(Self {
