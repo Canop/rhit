@@ -45,7 +45,7 @@ impl LineConsumer for BaseContent {
             fbars[self.bar_idx].hits += 1;
             fbars[self.bar_idx].bytes_sent += log_line.bytes_sent;
             let mut log_line = log_line.to_log_line(self.load_plan, &mut self.interners);
-            log_line.date_idx = self.bar_idx;
+            log_line.date_idx = self.bar_idx as u32;
             self.lines.push(log_line);
         }
     }

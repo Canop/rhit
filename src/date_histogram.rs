@@ -43,8 +43,9 @@ impl DateHistogram {
             .map(|&date| DateBar { date, bytes_sent: 0, hits: 0 })
             .collect();
         for line in &base.lines {
-            bars[line.date_idx].hits += 1;
-            bars[line.date_idx].bytes_sent += line.bytes_sent;
+            let bar = &mut bars[line.date_idx()];
+            bar.hits += 1;
+            bar.bytes_sent += line.bytes_sent;
         }
         Self { bars }
     }

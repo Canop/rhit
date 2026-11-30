@@ -13,7 +13,7 @@ use {
 pub struct LogLine {
     pub remote_addr: Option<Sym>,
     pub date_time: DateTime,
-    pub date_idx: usize,
+    pub date_idx: u32,
     pub method: Method,
     pub path: Option<Sym>,
     pub status: u16,
@@ -24,7 +24,7 @@ pub struct LogLine {
 
 impl DateIndexed for LogLine {
     fn date_idx(&self) -> usize {
-        self.date_idx
+        self.date_idx as usize
     }
     fn bytes(&self) -> u64 {
         self.bytes_sent
@@ -32,7 +32,7 @@ impl DateIndexed for LogLine {
 }
 impl DateIndexed for &LogLine {
     fn date_idx(&self) -> usize {
-        self.date_idx
+        self.date_idx as usize
     }
     fn bytes(&self) -> u64 {
         self.bytes_sent
