@@ -25,7 +25,7 @@ impl LeakingAllocator {
 
 unsafe impl GlobalAlloc for LeakingAllocator {
     unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
-        System.alloc(layout)
+        unsafe { System.alloc(layout) }
     }
     unsafe fn dealloc(&self, _ptr: *mut u8, _layout: Layout) {
     }

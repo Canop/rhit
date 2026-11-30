@@ -5,7 +5,7 @@
 - referer filters don't match hits without referer anymore, use `-r '!.'` to select those hits
 - unrecognized names in `--fields` are now errors
 - much lower memory usage and faster loading
-- MSRV changed from 1.60 to 1.82
+- MSRV changed from 1.60 to 1.85
 
 <a name="v2.0.4"></a>
 ### v2.0.4 - 2025-12-04

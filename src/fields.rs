@@ -106,9 +106,9 @@ pub fn field_names_help() -> String {
 #[derive(Debug, Error)]
 pub enum ParseFieldError {
     #[error(
-        "unrecognized field {0:?}. Valid fields: {}. \
+        "unrecognized field {0:?}. Valid fields: {names}. \
         Add fields with '+' or ',' and remove them with '-'.",
-        field_names_help(),
+        names = field_names_help(),
     )]
     UnrecognizedField(String),
 }
