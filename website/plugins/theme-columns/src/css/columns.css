@@ -14,7 +14,7 @@
 	--mobile-submenu-bg: #eee;
 	--toc-bg: var(--nav-bg);
 	--hovered-toc-item-bg: var(--hovered-menu-bg);
-    --toc-active-border: 4px solid #ffd788;
+    --toc-active-border: 4px solid var(--accent);
     --toc-not-active-border: 4px solid transparent;
 	--prev-next-separator: none;
 	--prev-next-border: thin solid #bbb3;
@@ -36,8 +36,8 @@
 	--tr-border: thin solid #d1dadf75;
     --border: solid 1px #eee;
     --nav-item-selected-bg: transparent;
-    --nav-selected-border: 5px solid #ffd700;
-    --nav-hovered-border: 5px solid #ffd70066;
+	--nav-selected-border: 5px solid var(--accent);
+	--nav-hovered-border: 5px solid color-mix(in srgb, var(--accent), transparent 60%);
     --nav-not-selected-border: 5px solid transparent;
 }
 
@@ -105,6 +105,7 @@ body, div, nav, main, pre {
         z-index: 100;
         background: var(--header-bg);
         height: 100vh;
+        flex-shrink: 0; /* Prevents header width variance from shifting layout */
     }
     header::before {
         content: "";
@@ -139,6 +140,7 @@ body, div, nav, main, pre {
         align-items: flex-start;
         height: 100vh;
         border-right: var(--border);
+        flex-shrink: 0; /* Guarantees width stays exactly at the calc() value */
     }
     div.page {
         display: flex;
@@ -169,8 +171,6 @@ body, div, nav, main, pre {
         flex-direction: column;
         padding: 20px 20px 20px 10px;
         align-items: center;
-    }
-    .on-this-page {
     }
     nav.site-nav {
         flex: 0 1 auto;
@@ -272,6 +272,9 @@ footer {
 nav.page-toc {
     justify-content: center;
 }
+nav.page-toc.empty {
+    display: none;
+}
 aside.nav-icons {
     display: flex;
     flex-direction: column;
@@ -340,9 +343,7 @@ nav.site-nav li.selected a, nav.site-nav li:has(li.selected) > a {
 }
 
 
-nav.page-toc.empty {
-    display: none;
-}
+
 .page-toc .toc-title {
     margin: 30px 0 0 0;
     font-size: 85%;

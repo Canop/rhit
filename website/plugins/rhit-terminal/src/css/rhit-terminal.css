@@ -1,0 +1,67 @@
+/* Dark page around screenshots shown as terminal windows, Tango accents */
+
+body {
+	--text: #c8ccc4;
+	--accent: #ff5f87;
+	--yellow: #fce94f;
+	--bg: #151719;
+	--nav-bg: #1b1e20;
+	--nav-fg: #c8ccc4;
+	--header-fg: #9da19a;
+	--header-fg-accent: #fff;
+	--left-bg: #1b1e20;
+	--border: solid 1px #2a2e30;
+	--header-border: thin solid #2a2e30;
+	--code-fg: var(--yellow);
+	--code-bg: #25292b;
+
+	--hovered-menu-bg: #2a2e30;
+	--mobile-submenu-bg: #1b1e20;
+	--toc-bg: var(--nav-bg);
+	--hovered-toc-item-bg: var(--hovered-menu-bg);
+	--toc-active-border: 4px solid var(--accent);
+	--toc-not-active-border: 4px solid transparent;
+
+	--prev-next-border: thin solid #2a2e30;
+	--prev-next-bg: #1b1e20;
+	--hovered-prev-next-bg: #25292b;
+
+	--link-fg: var(--accent);
+	--hovered-link-bg: #2a2e30;
+
+	--search-panel-wrapper-bg: #151719e6;
+	--search-controls-bg: #2a2e30;
+	--search-results-bg: linear-gradient(#25292b, #1b1e20);
+	--search-result-link-fg: #ddd;
+	--selected-search-result-bg: #2e3436;
+	--hovered-search-result-link-fg: #fff;
+
+	--thead-border: thin solid #3a3f41;
+	--tr-border: thin solid #25292b;
+
+	--nav-selected-border: 5px solid var(--accent);
+	--nav-hovered-border: 5px solid color-mix(in srgb, var(--accent), transparent 60%);
+	--nav-not-selected-border: 5px solid transparent;
+
+	--window-border: 1px solid #3f4649;
+	--window-shadow: 0 14px 40px #000c, 0 2px 6px #0008;
+}
+
+body main h1, body main h2, body main h3, body .page-title {
+	font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+	font-weight: 600;
+	letter-spacing: -0.02em;
+}
+body main h1 {
+	color: var(--yellow);
+}
+body main h1::before {
+	content: "# ";
+	color: var(--accent);
+}
+body main h2 {
+	color: #fff;
+}
+body main th {
+	color: var(--yellow);
+}

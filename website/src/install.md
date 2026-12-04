@@ -1,5 +1,5 @@
 
-**Rhit** works on linux and mac.
+**Rhit** works on linux, windows, and mac.
 
 Current version: **<a id=current-version href=../download>download</a>**
 <script>
@@ -50,7 +50,7 @@ You'll need to have the [Rust development environment](https://www.rustup.rs) in
 
 Once it's installed, use cargo to install rhit:
 
-    cargo install rhit
+    cargo install rhit --locked
 
 # From source
 

@@ -1,0 +1,67 @@
+/* Light page, screenshots shown as dark terminal windows */
+
+body {
+	--text: #2e3436;
+	--accent: #e0386a;
+	--bg: #f7f5ef;
+	--nav-bg: #efebe1;
+	--nav-fg: #2e3436;
+	--header-fg: #4e5456;
+	--header-fg-accent: #000;
+	--left-bg: #efebe1;
+	--border: solid 1px #e0dbcf;
+	--header-border: thin solid #e0dbcf;
+	--code-fg: #5c3566;
+	--code-bg: #ebe6d9;
+
+	--hovered-menu-bg: #e4dfd2;
+	--mobile-submenu-bg: #efebe1;
+	--toc-bg: var(--nav-bg);
+	--hovered-toc-item-bg: var(--hovered-menu-bg);
+	--toc-active-border: 4px solid var(--accent);
+	--toc-not-active-border: 4px solid transparent;
+
+	--prev-next-border: thin solid #e0dbcf;
+	--prev-next-bg: #efebe1;
+	--hovered-prev-next-bg: #e4dfd2;
+
+	--link-fg: #c4285a;
+	--hovered-link-bg: #fce94f;
+
+	--search-panel-wrapper-bg: #f7f5efee;
+	--search-controls-bg: #e4dfd2;
+	--search-results-bg: linear-gradient(#efebe1, #e4dfd2);
+	--search-result-link-fg: #2e3436;
+	--selected-search-result-bg: #d8d2c3;
+	--hovered-search-result-link-fg: #000;
+
+	--thead-border: thin solid #c9c2b2;
+	--tr-border: thin solid #e4dfd2;
+
+	--nav-selected-border: 5px solid var(--accent);
+	--nav-hovered-border: 5px solid color-mix(in srgb, var(--accent), transparent 60%);
+	--nav-not-selected-border: 5px solid transparent;
+
+	--window-shadow: 0 16px 36px #2e343655, 0 3px 8px #2e343633;
+}
+
+body .nav-link svg, body .nav-link svg path {
+	fill: #2e3436;
+	stroke: #2e3436;
+}
+
+body .home-nav-logo img {
+	background: #2e3436;
+	border-radius: 12px;
+	padding: 6px 8px;
+}
+
+body main h1 {
+	color: #2e3436;
+	width: fit-content;
+	border-bottom: 3px solid #fce94f;
+	padding-bottom: 2px;
+}
+body main h2 {
+	color: #2e3436;
+}

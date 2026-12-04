@@ -3,9 +3,9 @@
 # For details and instructions, see https://dystroy.org/ddoc/
 
 title: "rhit"
-description: "nginx log \" analyzer"
+description: "nginx log analyzer"
 favicon: null // eg "img/favicon.ico"
-ddoc-version: "0.17.0" // minimum required ddoc version to build this site
+ddoc-version: "0.19.0" // minimum required ddoc version to build this site
 
 # You may add variables here and use them in elements of this config or
 # of plugins with --var-name
@@ -16,6 +16,9 @@ vars: {
 
 # plugins to activate for this site
 active-plugins: [
+    // choose one style
+    // "rhit-terminal"
+    "rhit-paper"
     "theme-columns"
     "dystroy-foss-columns"
     "search"

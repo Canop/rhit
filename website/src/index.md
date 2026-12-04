@@ -1,4 +1,8 @@
-
+<div class=hero>
+<p class=hero-tagline>nginx log analyzer,<br><span class=hero-accent>in your terminal</span></p>
+<p class=hero-sub>Read your access logs, compressed or not, with no setup: tables, histograms, trends, and filters to dig into anything unexpected.</p>
+<p class=hero-actions><a class=hero-button href=install>Install</a><a class="hero-button secondary" href=usage-overview>Usage</a></p>
+</div>
 
 # Clean and Immediate
 
