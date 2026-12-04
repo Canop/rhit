@@ -1,0 +1,24 @@
+title: dystroy FOSS
+description: links & styling common to all FOSS docs of the dystroy.org site
+
+
+body: {
+    ddoc-link.external-nav-link.top-left-fixed: {
+        inline: img/dystroy-rust-white.svg
+        href: https://dystroy.org
+        alt: dystroy.org homepage
+    }
+    div.page: {
+        div.main-container: {
+            footer: {
+                div.bot: {
+                    text: "made with"
+                }
+                a.link-to-ddoc: {
+                    text: "ddoc"
+                    href: "https://dystroy.org/ddoc"
+                }
+            }
+        }
+    }
+}

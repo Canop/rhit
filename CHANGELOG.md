@@ -1,4 +1,5 @@
-### next
+<a name="v2.1.0"></a>
+### v2.1.0 - 2026-12-04
 - user agents table, with `-f ua` - Fix #15 - Thanks @Joshix-1
 - user agent filter, with `--user-agent` or `-u`
 - user agent in CSV and JSON exports
