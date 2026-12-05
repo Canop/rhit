@@ -56,7 +56,7 @@ body, div, nav, main, pre {
         min-width: 200px;
     }
     div.main-container {
-        flex: 0 0 850px;
+        flex: 0 1 850px;
     }
     div.right-column {
         flex: 0 0 280px;
@@ -68,7 +68,7 @@ body, div, nav, main, pre {
         min-width: 180px;
     }
     div.main-container {
-        flex: 0 0 700px;
+        flex: 0 1 700px;
     }
     div.right-column {
         flex: 0 0 240px;
@@ -79,7 +79,7 @@ body, div, nav, main, pre {
         min-width: 160px;
     }
     div.main-container {
-        flex: 0 0 680px;
+        flex: 0 1 680px;
     }
     div.page div.right-column {
         display: none;
@@ -90,7 +90,7 @@ body, div, nav, main, pre {
         min-width: 150px;
     }
     div.main-container {
-        flex: 0 0 600px;
+        flex: 0 1 600px;
     }
     div.page div.right-column {
         display: none;
