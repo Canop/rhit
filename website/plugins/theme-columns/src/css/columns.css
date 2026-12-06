@@ -422,6 +422,10 @@ nav.site-nav li.selected a, nav.site-nav li:has(li.selected) > a {
 	}
 }
 
+main img {
+	max-width: 100%;
+}
+
 main table {
 	margin: 20px 0 35px 0;
 	border-collapse: collapse;
